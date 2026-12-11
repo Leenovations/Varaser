@@ -430,7 +430,7 @@ def main(MUT, PATH, NAME, THREAD, ref_fasta_path):
             with multiprocessing.Pool(THREAD) as pool:
                 pool.starmap(Eraser, [(batch, f"{PATH}/Erased_tmp{num}.bam", THREAD, Header_dict, vcf_data_plain, ref_fasta_path) for num, batch in enumerate(batches)])
 
-            run_cmd(f"samtools merge -@ {THREAD} -f -o {PATH}/Erased.bam {PATH}/Erased_tmp*")
+            run_cmd(f"samtools merge -c -p -@ {THREAD} -f -o {PATH}/Erased.bam {PATH}/Erased_tmp*")
             print('################################################ Complete Merging !!! ################################################', flush=True)
             run_cmd(f"rm -rf {PATH}/Erased_tmp*")
         else:
@@ -455,7 +455,7 @@ def is_declared_coordinate_sorted(bam_path):
 
 def Merging(PATH, NAME, THREAD):
     print('################################################' + '\n' + 'Merging bam files', flush=True)
-    run_cmd(f'samtools merge -@ {THREAD} -f -o {PATH}/{NAME}.Varaser.bam {PATH}/{NAME}.Normal.bam {PATH}/Erased.bam')
+    run_cmd(f'samtools merge -c -p -@ {THREAD} -f -o {PATH}/{NAME}.Varaser.bam {PATH}/{NAME}.Normal.bam {PATH}/Erased.bam')
     print('DONE' + '\n' + '################################################', flush=True)
 
     if headers_equal(f'{PATH}/{NAME}.Normal.bam', f'{PATH}/{NAME}.Varaser.bam'):

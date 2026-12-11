@@ -6,7 +6,7 @@ Varaser erases germline variants from a BAM file by restoring the reference base
 
 ## Files
 
-- `Varaser.py`: current release version (2026-09-06)
+- `Varaser.py`: current release version (2026-12-11; read-group merge fix on top of 2026-09-06)
 
 ## Usage
 
@@ -49,3 +49,4 @@ python3 Varaser.py <bam> <vcf> <prefix> <outdir> -N <thread> -R <ref.fasta> [-T 
 ## Notes
 
 - For normally oriented pairs, TLEN was identical before and after `fixmate -m`. For same-strand pairs (both mates on the same strand), `fixmate` can differ by 1 bp.
+- 2026-12-11 fix: the two internal `samtools merge` steps now use `-c -p`. Earlier versions (including 2026-09-06) renamed the read group of every read overlapping a target (for example `SAMPLE-1D36DE5A`) without adding that ID to the output header. GATK tools then stop with "sample name null", and Parabricks `mutectcaller` silently ignores those reads. Read sequences, CIGARs and qualities are unchanged by the fix. To repair a BAM made with an earlier version, add the missing `@RG` lines to its header with `samtools reheader`.
